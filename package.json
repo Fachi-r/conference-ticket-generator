@@ -10,12 +10,15 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
-    "@tsconfig/svelte": "^5.0.8",
-    "@types/node": "^24.12.3",
-    "svelte": "^5.55.5",
-    "svelte-check": "^4.4.8",
-    "typescript": "~6.0.2",
-    "vite": "^8.0.12"
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/inconsolata": "5.3.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

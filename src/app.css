@@ -49,13 +49,6 @@ h6 {
   isolation: isolate;
 }
 
-@font-face {
-  font-family: "Inconsolata";
-  src: url("/fonts/Inconsolata-VariableFont_wdth,wght.ttf") format("truetype");
-  font-weight: 400 800;
-  font-style: normal;
-}
-
 /* ==========================================================================
    2. FLUID VARIABLES (Utopia-style: 320px to 1280px viewport range)
    ========================================================================== */
@@ -107,7 +100,7 @@ h6 {
    ========================================================================== */
 body {
   color: var(--color-neutral);
-  font-family: "Inconsolata", sans-serif;
+  font-family: "Inconsolata Variable", sans-serif;
   font-weight: 600;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

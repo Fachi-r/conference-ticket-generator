@@ -1,4 +1,6 @@
 <script lang="ts">
+  import "@fontsource-variable/inconsolata";
+
   // Form state
   let avatar = $state<string | null>("");
   let name = $state("");
@@ -109,7 +111,7 @@
       errors.github = "Please provide a valid GitHub username.";
       isValid = false;
     } else {
-      github = githubValue
+      github = githubValue;
     }
 
     // Avatar validation (ensure one is actually present at submit time)
@@ -230,12 +232,12 @@
 
         <div class="flex">
           {#if avatar}
-            <button type="button" class="btn" onclick={removeImg}
-              >Remove image</button
-            >
-            <button type="button" class="btn" onclick={changeImg}
-              >Change image</button
-            >
+            <button type="button" class="btn" onclick={removeImg}>
+              Remove image
+            </button>
+            <button type="button" class="btn" onclick={changeImg}>
+              Change image
+            </button>
           {:else}
             <p>Drag and drop or click to upload</p>
           {/if}
@@ -320,7 +322,7 @@
 </main>
 
 <footer class="attribution">
-  Challenge by <a href="https://www.frontendmentor.io?ref=challenge"
-    >Frontend Mentor</a
-  >. Coded by <a href="https://github.com/Fachi-r">Fachi-r</a>.
+  Challenge by <a href="https://www.frontendmentor.io?ref=challenge">
+    Frontend Mentor
+  </a>. Coded by <a href="https://github.com/Fachi-r">Fachi-r</a>.
 </footer>
