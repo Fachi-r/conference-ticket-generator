@@ -190,7 +190,7 @@
     {/if}
   </h1>
 
-  <p class="subtitle" class:isValid>
+  <p class={['subtitle', { isValid }]}>
     {#if !isValid}
       Secure your spot at next year's biggest coding conference.
     {:else}
@@ -207,9 +207,7 @@
         tabindex="0"
         role="button"
         onkeydown={handleKeydown}
-        class="upload-container"
-        class:hidden={!!avatar}
-        class:error-input={!!errors.avatar}
+        class={['upload-container', { hidden: avatar, 'error-input': errors.avatar }]}
         onclick={() => avatarInput?.click()}
       >
         <input
@@ -222,10 +220,10 @@
           onchange={handleUpload}
         />
 
-        <div class="avatar-container" class:active={!!avatar}>
+        <div class={['avatar-container', { active: avatar }]}>
           <img
             src={avatar || defaultUploadImage}
-            class:default={!avatar}
+            class={{ default: !avatar }}
             alt="Avatar"
           />
         </div>
@@ -243,7 +241,7 @@
           {/if}
         </div>
       </div>
-      <small class:error={!!errors.avatar}>
+      <small class={{ error: errors.avatar }}>
         {errors.avatar
           ? errors.avatar
           : `Upload your photo (JPG or PNG, max size: 5MB).`}
@@ -254,7 +252,7 @@
         bind:value={name}
         id="fullname"
         type="text"
-        class:error-input={!!errors.name}
+        class={{ 'error-input': errors.name }}
       />
       {#if errors.name}
         <small class="error">
@@ -268,7 +266,7 @@
         id="email"
         type="email"
         placeholder="example@email.com"
-        class:error-input={!!errors.email}
+        class={{ 'error-input': errors.email }}
       />
       {#if errors.email}
         <small class="error">
@@ -282,7 +280,7 @@
         id="github"
         type="text"
         placeholder="@yourusername"
-        class:error-input={!!errors.github}
+        class={{ 'error-input': errors.github }}
       />
       {#if errors.github}
         <small class="error">
