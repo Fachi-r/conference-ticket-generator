@@ -3,15 +3,11 @@
 
   // Form state
   let avatar = $state<string | null>("");
-  let name = $state("");
-  let email = $state("");
-  let github = $state("");
-
-  // UI state
-  let isValid = $state(false);
-  let avatarInput = $state<HTMLInputElement | null>(null);
-
-  const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
+  let form = $state({
+    name: "",
+    email: "",
+    github: "",
+  });
 
   // Error state
   let errors = $state({
@@ -21,11 +17,40 @@
     avatar: "",
   });
 
+  // UI state
+  let isValid = $state(false);
+  let avatarInput = $state<HTMLInputElement | null>(null);
+
+  const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
   const defaultUploadImage = "/images/icon-upload.svg";
 
-  function handleUpload(
-    event: Event & { currentTarget: EventTarget & HTMLInputElement },
-  ) {
+  type TextFieldKey = keyof typeof form;
+
+  const textFields: Array<{
+    key: TextFieldKey;
+    id: string;
+    label: string;
+    type: "text" | "email";
+    placeholder?: string;
+  }> = [
+    { key: "name", id: "fullname", label: "Full Name", type: "text" },
+    {
+      key: "email",
+      id: "email",
+      label: "Email Address",
+      type: "email",
+      placeholder: "example@email.com",
+    },
+    {
+      key: "github",
+      id: "github",
+      label: "GitHub Username",
+      type: "text",
+      placeholder: "@yourusername",
+    },
+  ];
+
+  function handleUpload(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const files = event.currentTarget.files;
     if (!files || files.length === 0) return;
 
@@ -54,9 +79,7 @@
     reader.readAsDataURL(file);
   }
 
-  function handleKeydown(
-    event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement },
-  ) {
+  function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     if (event.key === "Enter") avatarInput?.click();
     if (event.key === "Escape") removeImg(event);
   }
@@ -80,47 +103,47 @@
     errors.name = "";
     errors.email = "";
     errors.github = "";
-    let isValid = true;
+    let valid = true;
 
     // Name validation
-    if (!name.trim()) {
+    if (!form.name.trim()) {
       errors.name = "Full Name is required.";
-      isValid = false;
-    } else if (name.trim().length < 2) {
+      valid = false;
+    } else if (form.name.trim().length < 2) {
       errors.name = "Name must be at least 2 characters.";
-      isValid = false;
+      valid = false;
     }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email.trim()) {
+    if (!form.email.trim()) {
       errors.email = "Email Address is required.";
-      isValid = false;
-    } else if (!emailRegex.test(email.trim())) {
+      valid = false;
+    } else if (!emailRegex.test(form.email.trim())) {
       errors.email = "Please enter a valid email address.";
-      isValid = false;
+      valid = false;
     }
 
     // GitHub validation (strip optional leading '@' for UX)
-    const githubValue = github.trim().replace(/^@/, "");
+    const githubValue = form.github.trim().replace(/^@/, "");
     const githubRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
     if (!githubValue) {
       errors.github = "GitHub Username is required.";
-      isValid = false;
+      valid = false;
     } else if (!githubRegex.test(githubValue)) {
       errors.github = "Please provide a valid GitHub username.";
-      isValid = false;
+      valid = false;
     } else {
-      github = githubValue;
+      form.github = githubValue;
     }
 
     // Avatar validation (ensure one is actually present at submit time)
-    if (!avatar && !errors.avatar) {
+    if (!avatar) {
       errors.avatar = "Please upload an avatar.";
-      isValid = false;
+      valid = false;
     }
 
-    return isValid;
+    return valid;
   }
 
   function handleSubmit(e: SubmitEvent) {
@@ -128,7 +151,7 @@
     e.stopPropagation();
 
     if (validateForm()) {
-      isValid = true; // Only toggle to ticket view if valid
+      isValid = true;
     }
   }
 </script>
@@ -154,10 +177,7 @@
   />
   <!-- squiggly bottom -->
   <picture>
-    <source
-      srcset="/images/pattern-squiggly-line-bottom-desktop.svg"
-      media="(width >= 1080px)"
-    />
+    <source srcset="/images/pattern-squiggly-line-bottom-desktop.svg" media="(width >= 1080px)" />
     <img
       class="squiggly-line bottom"
       src="/images/pattern-squiggly-line-bottom-mobile-tablet.svg"
@@ -186,16 +206,16 @@
     {#if !isValid}
       Your Journey to Coding Conf 2025 Starts Here!
     {:else}
-      Congrats, <span>{name}</span>! Your ticket is ready.
+      Congrats, <span>{form.name}</span>! Your ticket is ready.
     {/if}
   </h1>
 
-  <p class={['subtitle', { isValid }]}>
+  <p class={["subtitle", { isValid }]}>
     {#if !isValid}
       Secure your spot at next year's biggest coding conference.
     {:else}
-      We've emailed your ticket to <br /> <span>{email}</span> and will send updates
-      in the run up to the event.
+      We've emailed your ticket to <br />
+      <span>{form.email}</span> and will send updates in the run up to the event.
     {/if}
   </p>
 
@@ -207,7 +227,7 @@
         tabindex="0"
         role="button"
         onkeydown={handleKeydown}
-        class={['upload-container', { hidden: avatar, 'error-input': errors.avatar }]}
+        class={["upload-container", { hidden: avatar, "error-input": errors.avatar }]}
         onclick={() => avatarInput?.click()}
       >
         <input
@@ -220,78 +240,43 @@
           onchange={handleUpload}
         />
 
-        <div class={['avatar-container', { active: avatar }]}>
-          <img
-            src={avatar || defaultUploadImage}
-            class={{ default: !avatar }}
-            alt="Avatar"
-          />
+        <div class={["avatar-container", { active: avatar }]}>
+          <img src={avatar || defaultUploadImage} class={{ default: !avatar }} alt="Avatar" />
         </div>
 
         <div class="flex">
           {#if avatar}
-            <button type="button" class="btn" onclick={removeImg}>
-              Remove image
-            </button>
-            <button type="button" class="btn" onclick={changeImg}>
-              Change image
-            </button>
+            <button type="button" class="btn" onclick={removeImg}>Remove image</button>
+            <button type="button" class="btn" onclick={changeImg}>Change image</button>
           {:else}
             <p>Drag and drop or click to upload</p>
           {/if}
         </div>
       </div>
+
       <small class={{ error: errors.avatar }}>
-        {errors.avatar
-          ? errors.avatar
-          : `Upload your photo (JPG or PNG, max size: 5MB).`}
+        {errors.avatar || "Upload your photo (JPG or PNG, max size: 5MB)."}
       </small>
 
-      <label for="fullname"> Full Name </label>
-      <input
-        bind:value={name}
-        id="fullname"
-        type="text"
-        class={{ 'error-input': errors.name }}
-      />
-      {#if errors.name}
-        <small class="error">
-          {errors.name}
-        </small>
-      {/if}
+      {#each textFields as field (field.key)}
+        <label for={field.id}>{field.label}</label>
+        <input
+          bind:value={form[field.key]}
+          id={field.id}
+          type={field.type}
+          placeholder={field.placeholder}
+          class={{ "error-input": errors[field.key] }}
+        />
+        {#if errors[field.key]}
+          <small class="error">
+            {errors[field.key]}
+          </small>
+        {/if}
+      {/each}
 
-      <label for="email"> Email Address </label>
-      <input
-        bind:value={email}
-        id="email"
-        type="email"
-        placeholder="example@email.com"
-        class={{ 'error-input': errors.email }}
-      />
-      {#if errors.email}
-        <small class="error">
-          {errors.email}
-        </small>
-      {/if}
-
-      <label for="github"> GitHub Username </label>
-      <input
-        bind:value={github}
-        id="github"
-        type="text"
-        placeholder="@yourusername"
-        class={{ 'error-input': errors.github }}
-      />
-      {#if errors.github}
-        <small class="error">
-          {errors.github}
-        </small>
-      {/if}
-
-      <!-- REMOVED onclick={handleSubmit} TO PREVENT DOUBLE FIRING -->
-      <button type="submit" class="submit-button"> Generate My Ticket </button>
+      <button type="submit" class="submit-button">Generate My Ticket</button>
     </form>
-  {:else if avatar}
+  {:else if isValid && avatar && !errors.avatar}
     <div class="ticket">
       <div class="details">
         <div class="header flex">
@@ -306,10 +291,10 @@
             <img src={avatar || ""} alt="Avatar" />
           </div>
           <div class="stack">
-            <p class="name">{name}</p>
+            <p class="name">{form.name}</p>
             <p class="github flex">
               <img src="/images/icon-github.svg" alt="github logo" />
-              @{github}
+              @{form.github}
             </p>
           </div>
         </div>
@@ -320,7 +305,6 @@
 </main>
 
 <footer class="attribution">
-  Challenge by <a href="https://www.frontendmentor.io?ref=challenge">
-    Frontend Mentor
-  </a>. Coded by <a href="https://github.com/Fachi-r">Fachi-r</a>.
+  Challenge by <a href="https://frontendmentor.io">Frontend Mentor</a>. Coded by
+  <a href="https://github.com">Fachi-r</a>.
 </footer>
