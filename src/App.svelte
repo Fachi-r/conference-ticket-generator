@@ -22,7 +22,7 @@
   let avatarInput = $state<HTMLInputElement | null>(null);
 
   const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
-  const defaultUploadImage = "/images/icon-upload.svg";
+  const defaultUploadImage = "images/icon-upload.svg";
 
   type TextFieldKey = keyof typeof form;
 
@@ -159,11 +159,11 @@
 <div class="background">
   <!-- Background -->
   <picture>
-    <source srcset="/images/background-desktop.png" media="(width >= 1080px)" />
-    <source srcset="/images/background-tablet.png" media="(width >= 720px)" />
+    <source srcset="images/background-desktop.png" media="(width >= 1080px)" />
+    <source srcset="images/background-tablet.png" media="(width >= 720px)" />
     <img
       class="background-image"
-      src="/images/background-mobile.png"
+      src="images/background-mobile.png"
       alt="Background"
       aria-hidden="true"
     />
@@ -171,16 +171,16 @@
   <!-- squiggly top -->
   <img
     class="squiggly-line top"
-    src="/images/pattern-squiggly-line-top.svg"
+    src="images/pattern-squiggly-line-top.svg"
     alt=""
     aria-hidden="true"
   />
   <!-- squiggly bottom -->
   <picture>
-    <source srcset="/images/pattern-squiggly-line-bottom-desktop.svg" media="(width >= 1080px)" />
+    <source srcset="images/pattern-squiggly-line-bottom-desktop.svg" media="(width >= 1080px)" />
     <img
       class="squiggly-line bottom"
-      src="/images/pattern-squiggly-line-bottom-mobile-tablet.svg"
+      src="images/pattern-squiggly-line-bottom-mobile-tablet.svg"
       alt=""
       aria-hidden="true"
     />
@@ -189,17 +189,17 @@
   <!--patterns -->
   <div class="patterns">
     <div class="pattern-circle">
-      <img src="/images/pattern-circle.svg" alt="" aria-hidden="true" />
+      <img src="images/pattern-circle.svg" alt="" aria-hidden="true" />
     </div>
     <div class="pattern-circle">
-      <img src="/images/pattern-circle.svg" alt="" aria-hidden="true" />
+      <img src="images/pattern-circle.svg" alt="" aria-hidden="true" />
     </div>
   </div>
 </div>
 
 <main>
   <div class="logo">
-    <img src="/images/logo-full.svg" alt="Logo" />
+    <img src="images/logo-full.svg" alt="Logo" />
   </div>
 
   <h1 class="heading">
@@ -280,7 +280,7 @@
     <div class="ticket">
       <div class="details">
         <div class="header flex">
-          <img src="/images/logo-mark.svg" alt="Logo Mark" />
+          <img src="images/logo-mark.svg" alt="Logo Mark" />
           <div class="stack">
             <p class="org">Coding Conf</p>
             <p class="details">Jan 31, 2025 / Austin, TX</p>
@@ -293,7 +293,7 @@
           <div class="stack">
             <p class="name">{form.name}</p>
             <p class="github flex">
-              <img src="/images/icon-github.svg" alt="github logo" />
+              <img src="images/icon-github.svg" alt="github logo" />
               @{form.github}
             </p>
           </div>
