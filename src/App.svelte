@@ -2,11 +2,11 @@
   import "@fontsource-variable/inconsolata";
 
   // Form state
-  let avatar = $state<string | null>("");
   let form = $state({
     name: "",
     email: "",
     github: "",
+    avatar: "",
   });
 
   // Error state
@@ -50,44 +50,10 @@
     },
   ];
 
-  function handleUpload(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
-    const files = event.currentTarget.files;
-    if (!files || files.length === 0) return;
-
-    const file = files[0];
-
-    // 1. Validate Type
-    if (!allowedTypes.includes(file.type)) {
-      errors.avatar = "Only JPG and PNG images are allowed.";
-      return;
-    }
-
-    // 2. Validate Size (5MB)
-    const MAX_SIZE = 5 * 1024 * 1024;
-    if (file.size > MAX_SIZE) {
-      errors.avatar = "File too large. Please upload a photo under 5MB.";
-      return;
-    }
-
-    // Clear error and save file if valid
-    errors.avatar = "";
-
-    const reader = new FileReader();
-    reader.addEventListener("load", () => {
-      avatar = reader.result as string;
-    });
-    reader.readAsDataURL(file);
-  }
-
-  function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
-    if (event.key === "Enter") avatarInput?.click();
-    if (event.key === "Escape") removeImg(event);
-  }
-
   function removeImg(event: MouseEvent | KeyboardEvent) {
     event.preventDefault();
     event.stopPropagation();
-    avatar = null;
+    form.avatar = "";
     errors.avatar = "";
     if (avatarInput) avatarInput.value = ""; // Reset input so same file can be re-selected
   }
@@ -138,7 +104,7 @@
     }
 
     // Avatar validation (ensure one is actually present at submit time)
-    if (!avatar) {
+    if (!form.avatar) {
       errors.avatar = "Please upload an avatar.";
       valid = false;
     }
@@ -153,6 +119,40 @@
     if (validateForm()) {
       isValid = true;
     }
+  }
+
+  function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
+    if (event.key === "Enter") avatarInput?.click();
+    if (event.key === "Escape") removeImg(event);
+  }
+
+  function handleUpload(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
+    const files = event.currentTarget.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+
+    // 1. Validate Type
+    if (!allowedTypes.includes(file.type)) {
+      errors.avatar = "Only JPG and PNG images are allowed.";
+      return;
+    }
+
+    // 2. Validate Size (5MB)
+    const MAX_SIZE = 5 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      errors.avatar = "File too large. Please upload a photo under 5MB.";
+      return;
+    }
+
+    // Clear error and save file if valid
+    errors.avatar = "";
+
+    const reader = new FileReader();
+    reader.addEventListener("load", () => {
+      form.avatar = reader.result as string;
+    });
+    reader.readAsDataURL(file);
   }
 </script>
 
@@ -227,7 +227,7 @@
         tabindex="0"
         role="button"
         onkeydown={handleKeydown}
-        class={["upload-container", { hidden: avatar, "error-input": errors.avatar }]}
+        class={["upload-container", { hidden: form.avatar, "error-input": errors.avatar }]}
         onclick={() => avatarInput?.click()}
       >
         <input
@@ -240,12 +240,16 @@
           onchange={handleUpload}
         />
 
-        <div class={["avatar-container", { active: avatar }]}>
-          <img src={avatar || defaultUploadImage} class={{ default: !avatar }} alt="Avatar" />
+        <div class={["avatar-container", { active: form.avatar }]}>
+          <img
+            src={form.avatar || defaultUploadImage}
+            class={{ default: !form.avatar }}
+            alt="Avatar"
+          />
         </div>
 
         <div class="flex">
-          {#if avatar}
+          {#if form.avatar}
             <button type="button" class="btn" onclick={removeImg}>Remove image</button>
             <button type="button" class="btn" onclick={changeImg}>Change image</button>
           {:else}
@@ -259,24 +263,29 @@
       </small>
 
       {#each textFields as field (field.key)}
+        {const error = $derived(errors[field.key])}
+        {const errorId = $derived(`${field.id}-error`)}
+
         <label for={field.id}>{field.label}</label>
         <input
           bind:value={form[field.key]}
           id={field.id}
           type={field.type}
           placeholder={field.placeholder}
-          class={{ "error-input": errors[field.key] }}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={error ? errorId : undefined}
+          class={{ "error-input": error }}
         />
-        {#if errors[field.key]}
-          <small class="error">
-            {errors[field.key]}
+        {#if error}
+          <small id={errorId} class="error" role="alert">
+            {error}
           </small>
         {/if}
       {/each}
 
       <button type="submit" class="submit-button">Generate My Ticket</button>
     </form>
-  {:else if isValid && avatar && !errors.avatar}
+  {:else if isValid && form.avatar && !errors.avatar}
     <div class="ticket">
       <div class="details">
         <div class="header flex">
@@ -288,7 +297,7 @@
         </div>
         <div class="footer flex">
           <div class="avatar-container">
-            <img src={avatar || ""} alt="Avatar" />
+            <img src={form.avatar || ""} alt="Avatar" />
           </div>
           <div class="stack">
             <p class="name">{form.name}</p>
