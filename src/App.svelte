@@ -1,5 +1,6 @@
 <script lang="ts">
   import "@fontsource-variable/inconsolata";
+  import { tick } from "svelte";
 
   // Form state
   let form = $state({
@@ -20,6 +21,7 @@
   // UI state
   let isValid = $state(false);
   let avatarInput = $state<HTMLInputElement | null>(null);
+  let headingEl = $state<HTMLHeadingElement | null>(null);
 
   const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
   const defaultUploadImage = "images/icon-upload.svg";
@@ -50,17 +52,13 @@
     },
   ];
 
-  function removeImg(event: MouseEvent | KeyboardEvent) {
-    event.preventDefault();
-    event.stopPropagation();
+  function removeImg() {
     form.avatar = "";
     errors.avatar = "";
-    if (avatarInput) avatarInput.value = ""; // Reset input so same file can be re-selected
+    if (avatarInput) avatarInput.value = "";
   }
 
-  function changeImg(event: MouseEvent | KeyboardEvent) {
-    event.preventDefault();
-    event.stopPropagation();
+  function openFilePicker() {
     avatarInput?.click();
   }
 
@@ -112,18 +110,15 @@
     return valid;
   }
 
-  function handleSubmit(e: SubmitEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     e.stopPropagation();
 
     if (validateForm()) {
       isValid = true;
+      await tick();
+      headingEl?.focus();
     }
-  }
-
-  function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
-    if (event.key === "Enter") avatarInput?.click();
-    if (event.key === "Escape") removeImg(event);
   }
 
   function handleUpload(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
@@ -161,12 +156,7 @@
   <picture>
     <source srcset="images/background-desktop.png" media="(width >= 1080px)" />
     <source srcset="images/background-tablet.png" media="(width >= 720px)" />
-    <img
-      class="background-image"
-      src="images/background-mobile.png"
-      alt="Background"
-      aria-hidden="true"
-    />
+    <img class="background-image" src="images/background-mobile.png" alt="" aria-hidden="true" />
   </picture>
   <!-- squiggly top -->
   <img
@@ -199,10 +189,11 @@
 
 <main>
   <div class="logo">
-    <img src="images/logo-full.svg" alt="Logo" />
+    <img src="images/logo-full.svg" alt="Coding Conf Logo" />
   </div>
 
-  <h1 class="heading">
+  <!-- Focusable heading with live region announcement -->
+  <h1 bind:this={headingEl} tabindex="-1" aria-live="polite" class="heading">
     {#if !isValid}
       Your Journey to Coding Conf 2025 Starts Here!
     {:else}
@@ -220,45 +211,54 @@
   </p>
 
   {#if !isValid}
-    <form onsubmit={handleSubmit}>
-      <p class="label">Upload Avatar</p>
+    <form onsubmit={handleSubmit} novalidate>
+      <p id="avatar-label" class="label">Upload Avatar</p>
 
-      <div
-        tabindex="0"
-        role="button"
-        onkeydown={handleKeydown}
-        class={["upload-container", { hidden: form.avatar, "error-input": errors.avatar }]}
-        onclick={() => avatarInput?.click()}
-      >
+      <!-- Non-interactive wrapper container -->
+      <div class={["upload-container", { "error-input": errors.avatar }]}>
         <input
           bind:this={avatarInput}
           id="avatar"
           type="file"
           accept={allowedTypes.join(", ")}
           aria-hidden="true"
+          tabindex="-1"
           style:display="none"
           onchange={handleUpload}
         />
 
-        <div class={["avatar-container", { active: form.avatar }]}>
-          <img
-            src={form.avatar || defaultUploadImage}
-            class={{ default: !form.avatar }}
-            alt="Avatar"
-          />
-        </div>
+        {#if !form.avatar}
+          <!-- Single native button when empty (handles Enter & Space automatically) -->
+          <button
+            type="button"
+            class="upload-trigger"
+            aria-labelledby="avatar-label"
+            aria-describedby="avatar-hint"
+            onclick={openFilePicker}
+          >
+            <span class="avatar-container">
+              <img src={defaultUploadImage} class="default" alt="" aria-hidden="true" />
+            </span>
+            <span>Drag and drop or click to upload</span>
+          </button>
+        {:else}
+          <!-- Separate preview and sibling action buttons when uploaded -->
+          <div class="avatar-container active">
+            <img src={form.avatar} alt="Uploaded avatar preview" />
+          </div>
 
-        <div class="flex">
-          {#if form.avatar}
+          <div class="flex">
             <button type="button" class="btn" onclick={removeImg}>Remove image</button>
-            <button type="button" class="btn" onclick={changeImg}>Change image</button>
-          {:else}
-            <p>Drag and drop or click to upload</p>
-          {/if}
-        </div>
+            <button type="button" class="btn" onclick={openFilePicker}>Change image</button>
+          </div>
+        {/if}
       </div>
 
-      <small class={{ error: errors.avatar }}>
+      <small
+        id="avatar-hint"
+        class={{ error: errors.avatar }}
+        role={errors.avatar ? "alert" : undefined}
+      >
         {errors.avatar || "Upload your photo (JPG or PNG, max size: 5MB)."}
       </small>
 
@@ -289,7 +289,7 @@
     <div class="ticket">
       <div class="details">
         <div class="header flex">
-          <img src="images/logo-mark.svg" alt="Logo Mark" />
+          <img src="images/logo-mark.svg" alt="" aria-hidden="true" />
           <div class="stack">
             <p class="org">Coding Conf</p>
             <p class="details">Jan 31, 2025 / Austin, TX</p>
@@ -297,12 +297,12 @@
         </div>
         <div class="footer flex">
           <div class="avatar-container">
-            <img src={form.avatar || ""} alt="Avatar" />
+            <img src={form.avatar} alt="{form.name}'s avatar" />
           </div>
           <div class="stack">
             <p class="name">{form.name}</p>
             <p class="github flex">
-              <img src="images/icon-github.svg" alt="github logo" />
+              <img src="images/icon-github.svg" alt="" aria-hidden="true" />
               @{form.github}
             </p>
           </div>
